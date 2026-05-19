@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle de ASOs - Frota Flutuante</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #f4faf4; font-family: 'Inter', sans-serif; color: #1a2e1a; min-height: 100vh; }
+
+    .header {
+      background: linear-gradient(135deg, #0a2e0a 0%, #1a5c1a 50%, #0d3d0d 100%);
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+      border-radius: 0 0 16px 16px;
+    }
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -40px; left: -40px;
+      width: 200px; height: 200px;
+      border: 2px solid rgba(74,220,74,0.15);
+      border-radius: 50%;
+    }
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -60px; right: -20px;
+      width: 280px; height: 280px;
+      border: 1.5px solid rgba(74,220,74,0.1);
+      border-radius: 50%;
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 28px;
+      position: relative;
+      z-index: 2;
+    }
+    .header-left { display: flex; align-items: center; gap: 14px; }
+    .logo-box {
+      width: 48px; height: 48px;
+      background: rgba(74,220,74,0.15);
+      border: 1.5px solid rgba(74,220,74,0.4);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-box i { font-size: 22px; color: #4adc4a; }
+    .header-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+    .header-subtitle {
+      font-size: 11px;
+      color: rgba(255,255,255,0.45);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .header-badge {
+      font-size: 11px;
+      background: rgba(74,220,74,0.15);
+      border: 1px solid rgba(74,220,74,0.3);
+      color: #4adc4a;
+      padding: 5px 12px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+    }
+
+    .grid-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding: 20px 20px 0;
+    }
+    @media (max-width: 700px) { .grid-metrics { grid-template-columns: repeat(2, 1fr); } }
+
+    .metric {
+      background: #fff;
+      border: 0.5px solid #c8e6c8;
+      border-radius: 12px;
+      padding: 14px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .metric::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .metric.red::before   { background: #e53935; }
+    .metric.amber::before { background: #f59e0b; }
+    .metric.green::before { background: #2e7d32; }
+    .metric.blue::before  { background: #1976d2; }
+
+    .metric-label { font-size: 10px; color: #5a7a5a; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; }
+    .metric-value { font-family: 'Rajdhani', sans-serif; font-size: 32px; font-weight: 700; line-height: 1; }
+    .metric.red   .metric-value { color: #c62828; }
+    .metric.amber .metric-value { color: #b45309; }
+    .metric.green .metric-value { color: #2e7d32; }
+    .metric.blue  .metric-value { color: #1565c0; }
+    .metric-sub { font-size: 11px; color: #8aaa8a; margin-top: 4px; }
+    .metric-icon { position: absolute; right: 14px; top: 14px; font-size: 18px; opacity: 0.25; }
+    .metric.red   .metric-icon { color: #e53935; }
+    .metric.amber .metric-icon { color: #f59e0b; }
+    .metric.green .metric-icon { color: #2e7d32; }
+    .metric.blue  .metric-icon { color: #1976d2; }
+
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding: 14px 20px;
+    }
+    @media (max-width: 700px) { .charts-row { grid-template-columns: 1fr; } }
+
+    .chart-card {
+      background: #fff;
+      border: 0.5px solid #c8e6c8;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .chart-title {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #2e7d32;
+      font-weight: 500;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .chart-title i { font-size: 14px; }
+
+    .table-card {
+      background: #fff;
+      border: 0.5px solid #c8e6c8;
+      border-radius: 12px;
+      margin: 0 20px 20px;
+      overflow: hidden;
+    }
+    .table-header {
+      padding: 14px 18px;
+      border-bottom: 0.5px solid #c8e6c8;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #2e7d32;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-btn {
+      font-size: 10px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      border: 0.5px solid #c8e6c8;
+      background: #f0faf0;
+      color: #4a7a4a;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: all 0.15s;
+    }
+    .filter-btn.active, .filter-btn:hover { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+
+    .prog-filter-bar {
+      margin: 0 20px 14px;
+      background: #fff;
+      border: 0.5px solid #c8e6c8;
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .prog-filter-label {
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #2e7d32;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .prog-filter-label i { font-size: 14px; }
+    .prog-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .prog-chip-btn {
+      font-size: 11px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 0.5px solid #a5d6a7;
+      background: #f0faf0;
+      color: #2e7d32;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 500;
+    }
+    .prog-chip-btn i { font-size: 12px; }
+    .prog-chip-btn.active { background: #1b5e20; color: #fff; border-color: #1b5e20; }
+    .prog-chip-btn:hover:not(.active) { background: #e8f5e8; border-color: #66bb6a; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    thead th {
+      background: #f0faf0;
+      color: #3a6a3a;
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 10px 18px;
+      text-align: left;
+      font-weight: 500;
+      border-bottom: 0.5px solid #c8e6c8;
+    }
+    tbody tr { border-bottom: 0.5px solid #e8f5e8; transition: background 0.1s; }
+    tbody tr:hover { background: #f5fdf5; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody td { padding: 11px 18px; color: #2a4a2a; }
+
+    .badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 500; letter-spacing: 0.5px; }
+    .badge-red   { background: #ffebee; color: #c62828; }
+    .badge-amber { background: #fff8e1; color: #b45309; }
+    .badge-green { background: #e8f5e9; color: #2e7d32; }
+
+    .prog-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #e8f5e9;
+      border: 0.5px solid #a5d6a7;
+      color: #1b5e20;
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 500;
+    }
+    .prog-chip i { font-size: 11px; }
+
+    .legend { display: flex; gap: 14px; margin-bottom: 10px; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #5a7a5a; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+
+    .info-bar {
+      background: #e8f5e9;
+      border: 0.5px solid #a5d6a7;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 11px;
+      color: #2e7d32;
+      margin: 0 20px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: #8aaa8a;
+      padding: 24px;
+      font-size: 12px;
+    }
+
+    .search-bar {
+      margin: 0 20px 14px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .search-input {
+      flex: 1;
+      padding: 8px 14px;
+      font-size: 12px;
+      border: 0.5px solid #c8e6c8;
+      border-radius: 10px;
+      background: #fff;
+      color: #1a2e1a;
+      outline: none;
+      font-family: 'Inter', sans-serif;
+    }
+    .search-input:focus { border-color: #2e7d32; }
+    .search-input::placeholder { color: #8aaa8a; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="logo-box">
+        <i class="ti ti-certificate"></i>
+      </div>
+      <div>
+        <div class="header-title">Controle de ASOs</div>
+        <div class="header-subtitle">Frota Flutuante — Atestados de Saúde Ocupacional</div>
+      </div>
+    </div>
+    <div class="header-badge">
+      <i class="ti ti-circle-dot" style="font-size:9px; margin-right:4px;"></i>
+      Sistema Ativo
+    </div>
+  </div>
+</div>
+
+<div style="padding-top: 16px;">
+
+  <div class="info-bar">
+    <i class="ti ti-info-circle"></i>
+    <span>Dados importados da planilha <strong>ASO_-_FLUTUANTES.xlsx</strong> — 327 colaboradores carregados.</span>
+  </div>
+
+  <div class="grid-metrics">
+    <div class="metric red">
+      <i class="ti ti-alert-triangle metric-icon"></i>
+      <div class="metric-label">ASOs Vencidos</div>
+      <div class="metric-value" id="m-vencidos">0</div>
+      <div class="metric-sub" id="m-vencidos-p">—</div>
+    </div>
+    <div class="metric amber">
+      <i class="ti ti-clock metric-icon"></i>
+      <div class="metric-label">A Vencer (30d)</div>
+      <div class="metric-value" id="m-avencer">0</div>
+      <div class="metric-sub" id="m-avencer-p">—</div>
+    </div>
+    <div class="metric green">
+      <i class="ti ti-circle-check metric-icon"></i>
+      <div class="metric-label">Em Dia</div>
+      <div class="metric-value" id="m-ok">0</div>
+      <div class="metric-sub" id="m-ok-p">—</div>
+    </div>
+    <div class="metric blue">
+      <i class="ti ti-users metric-icon"></i>
+      <div class="metric-label">Total Colaboradores</div>
+      <div class="metric-value" id="m-total">0</div>
+      <div class="metric-sub">Registros</div>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-title"><i class="ti ti-chart-pie"></i> Situação dos ASOs</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#c62828;"></div>Vencidos</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f59e0b;"></div>A Vencer</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#2e7d32;"></div>Em Dia</div>
+      </div>
+      <div style="position:relative; width:100%; height:200px;">
+        <canvas id="pieChart"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title"><i class="ti ti-chart-bar"></i> ASOs por Programador</div>
+      <div style="position:relative; width:100%; height:220px;">
+        <canvas id="barChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="prog-filter-bar">
+    <div class="prog-filter-label">
+      <i class="ti ti-filter"></i>
+      Programador:
+    </div>
+    <div class="prog-chips" id="progChips"></div>
+  </div>
+
+  <div class="search-bar">
+    <i class="ti ti-search" style="color:#5a7a5a; font-size:16px;"></i>
+    <input class="search-input" type="text" id="searchInput" placeholder="Buscar colaborador pelo nome...">
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <span>
+        <i class="ti ti-list" style="font-size:13px; margin-right:6px;"></i>Colaboradores
+        <span id="tableCount" style="font-weight:400; font-size:10px; color:#8aaa8a; margin-left:6px;"></span>
+      </span>
+      <div class="filter-group">
+        <button class="filter-btn active" onclick="filterStatus('all', this)">Todos</button>
+        <button class="filter-btn" onclick="filterStatus('vencido', this)">Vencidos</button>
+        <button class="filter-btn" onclick="filterStatus('avencer', this)">A Vencer</button>
+        <button class="filter-btn" onclick="filterStatus('ok', this)">Em Dia</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Colaborador</th>
+            <th>Data Exame</th>
+            <th>Vencimento</th>
+            <th>Programador</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+
+const RAW_DATA = [{"nome": "ABIMAEL JOSE LIMA DA SILVA", "dataExame": "2024-05-22", "vencimento": "2025-03-18", "programador": "GUILHERME"}, {"nome": "ADAIR AFONSO AYRES", "dataExame": "2025-01-30", "vencimento": "2025-11-26", "programador": "GABRIEL SASSA"}, {"nome": "ADEMILSON FELIX DA COSTA JUNIOR", "dataExame": "2025-04-29", "vencimento": "2026-02-23", "programador": "—"}, {"nome": "ADERITO AUGUSTO BIOR", "dataExame": "2016-04-28", "vencimento": "2017-02-22", "programador": "—"}, {"nome": "ADRIANO JOSE DA SILVA", "dataExame": "2022-12-06", "vencimento": "2023-10-02", "programador": "FELIPE"}, {"nome": "AGUINALDO FAUSTINO DOS SANTOS", "dataExame": "2018-11-20", "vencimento": "2019-09-16", "programador": "—"}, {"nome": "AGUINALDO GOMES DA SILVA", "dataExame": "2018-12-15", "vencimento": "2019-10-11", "programador": "—"}, {"nome": "AILTON FRANCISCO DA COSTA", "dataExame": "2020-11-11", "vencimento": "2021-09-07", "programador": "RODRIGO"}, {"nome": "ALBANO INACIO DOS SANTOS", "dataExame": "2025-03-31", "vencimento": "2026-01-25", "programador": "—"}, {"nome": "ALBERTO JUNIO DOS SANTOS", "dataExame": "2024-01-05", "vencimento": "2024-10-31", "programador": "RAFAEL"}, {"nome": "ALBERTO SEVERINO DA SILVA", "dataExame": "2025-06-16", "vencimento": "2026-04-12", "programador": "RAFAEL"}, {"nome": "ALBIO DECIO DA SILVA DIAS", "dataExame": "2026-01-06", "vencimento": "2026-11-02", "programador": "VINICIUS"}, {"nome": "ALCEU SCHMIDT", "dataExame": "2016-06-23", "vencimento": "2017-04-19", "programador": "GABRIEL SASSA"}, {"nome": "ALDO BRAZ DO NASCIMENTO", "dataExame": "2022-09-23", "vencimento": "2023-07-20", "programador": "—"}, {"nome": "ALESSANDRO RODRIGUES ARAUJO DOS SANTOS", "dataExame": "2025-02-07", "vencimento": "2025-12-04", "programador": "MARCOS XUXU"}, {"nome": "ALEX JUNIOR SEVERINO DA SILVA", "dataExame": "2024-05-29", "vencimento": "2025-03-25", "programador": "FROTA"}, {"nome": "ALEXANDRE PIMENTA BARBARA FILHO", "dataExame": "2024-10-30", "vencimento": "2025-08-26", "programador": "—"}, {"nome": "ALEXSANDRO JOSE DA SILVA", "dataExame": "2022-05-18", "vencimento": "2023-03-14", "programador": "MARCOS XUXU"}, {"nome": "ALFREDO VICENTE FERREIRA NETO", "dataExame": "2024-03-25", "vencimento": "2025-01-19", "programador": "GUILHERME"}, {"nome": "ALISSON FELIPE SOUZA ARAUJO DA SILVA", "dataExame": "2025-03-20", "vencimento": "2026-01-14", "programador": "RODRIGO"}, {"nome": "ALMIR NUNES XAVIER", "dataExame": "2025-08-01", "vencimento": "2026-05-28", "programador": "VINICIUS"}, {"nome": "ALMIRO LIMA DA SILVA", "dataExame": "2023-06-05", "vencimento": "2024-03-31", "programador": "—"}, {"nome": "ALOISIO ANTONIO DA SILVA SANTOS", "dataExame": "2020-09-25", "vencimento": "2021-07-22", "programador": "FELIPE"}, {"nome": "AMARO MENDES FERREIRA", "dataExame": "2023-01-16", "vencimento": "2023-11-12", "programador": "RODRIGO"}, {"nome": "ANDERSON CAIO SANTOS DA SILVA", "dataExame": "2025-12-29", "vencimento": "2026-10-25", "programador": "VINICIUS"}, {"nome": "ANDERSON DE ARAUJO CAVALCANTI", "dataExame": "2025-06-06", "vencimento": "2026-04-02", "programador": "RODRIGO"}, {"nome": "ANDERSON LUIZ DA SILVA", "dataExame": "2024-07-03", "vencimento": "2025-04-29", "programador": "—"}, {"nome": "ANDRE HENRIQUE ALEXANDRE", "dataExame": "2017-09-28", "vencimento": "2018-07-25", "programador": "FELIPE"}, {"nome": "ANDRE JOSE DA SILVA", "dataExame": "2019-05-24", "vencimento": "2020-03-19", "programador": "MARCOS XUXU"}, {"nome": "ANDRE LUIS CABRAL DA SILVA", "dataExame": "2024-02-15", "vencimento": "2024-12-11", "programador": "RAFAEL"}, {"nome": "ANGELO AUGUSTO ROCHA REIS", "dataExame": "2024-01-11", "vencimento": "2024-11-06", "programador": "RAFAEL"}, {"nome": "ANGELO SOARES DO NASCIMENTO", "dataExame": "2019-02-06", "vencimento": "2019-12-03", "programador": "GUILHERME"}, {"nome": "ANTENOR ANSELMO", "dataExame": "2025-04-01", "vencimento": "2026-01-26", "programador": "—"}, {"nome": "ANTONIO CARLOS DOS SANTOS", "dataExame": "2024-10-08", "vencimento": "2025-08-04", "programador": "VINICIUS"}, {"nome": "ANTONIO DOMINGOS TEIXEIRA", "dataExame": "2024-12-23", "vencimento": "2025-10-19", "programador": "VINICIUS"}, {"nome": "ANTONIO HENRIQUE ALEXANDRE FILHO", "dataExame": "2016-06-07", "vencimento": "2017-04-03", "programador": "FELIPE"}, {"nome": "ANTONIO MARCOS DE ANDRADE", "dataExame": "2026-02-12", "vencimento": "2026-12-09", "programador": "GUILHERME"}, {"nome": "APARECIDO RAIMUNDO", "dataExame": "2023-03-30", "vencimento": "2024-01-24", "programador": "GUILHERME"}, {"nome": "APOLO RODRIGUES DA SILVA", "dataExame": "2019-06-28", "vencimento": "2020-04-23", "programador": "RODRIGO"}, {"nome": "ARI LEMES DE PAULA", "dataExame": "2015-10-19", "vencimento": "2016-08-14", "programador": "—"}, {"nome": "ARMANDO BENTO DA LUZ JUNIOR", "dataExame": "2016-08-31", "vencimento": "2017-06-27", "programador": "—"}, {"nome": "ASCANIO JORGE DOS SANTOS CABRAL", "dataExame": "2020-03-30", "vencimento": "2021-01-24", "programador": "GUILHERME"}, {"nome": "BRUNO DE SOUZA LIMA", "dataExame": "2025-04-11", "vencimento": "2026-02-05", "programador": "MARCOS XUXU"}, {"nome": "BRUNO DIEGO SILVA MENDES DE LIMA", "dataExame": "2025-12-30", "vencimento": "2026-10-26", "programador": "MARCOS XUXU"}, {"nome": "BRUNO JOSE DE LIMA SILVA", "dataExame": "2026-01-23", "vencimento": "2026-11-19", "programador": "GUILHERME"}, {"nome": "CARLINHO DE JESUS DA COSTA", "dataExame": "2025-09-25", "vencimento": "2026-07-22", "programador": "RAFAEL"}, {"nome": "CARLOS ALBERTO PORTO LEAL JUNIOR", "dataExame": "2025-10-16", "vencimento": "2026-08-12", "programador": "MARCOS XUXU"}, {"nome": "CARLOS ANTONIO BATISTA", "dataExame": "2020-07-28", "vencimento": "2021-05-24", "programador": "RODRIGO"}, {"nome": "CARLOS GLEYSON MACHADO BARBOSA", "dataExame": "2024-09-16", "vencimento": "2025-07-13", "programador": "VINICIUS"}, {"nome": "CARLOS HENRIQUE CAVALCANTI VIEIRA", "dataExame": "2022-05-10", "vencimento": "2023-03-06", "programador": "RAFAEL"}, {"nome": "CARLOS ROBERTO DE MORAES", "dataExame": null, "vencimento": null, "programador": "—"}, {"nome": "CASSIO CAVALCANTE DE CARVALHO", "dataExame": "2026-02-06", "vencimento": "2026-12-03", "programador": "FELIPE"}, {"nome": "CESAR IRAMAR MASIERO", "dataExame": "2024-11-06", "vencimento": "2025-09-02", "programador": "RODRIGO"}, {"nome": "CLAUDEMIR ALBERTO MIKULSKI", "dataExame": "2021-10-13", "vencimento": "2022-08-09", "programador": "RODRIGO"}, {"nome": "CLAUDEMIR JOSE DOS SANTOS", "dataExame": "2023-01-12", "vencimento": "2023-11-08", "programador": "FROTA"}, {"nome": "CLAUDINEI ABEL VILLELA", "dataExame": "2024-08-13", "vencimento": "2025-06-09", "programador": "RODRIGO"}, {"nome": "CLAUDINEI ANTONIO VAZ", "dataExame": "2026-02-24", "vencimento": "2026-12-21", "programador": "GUILHERME"}, {"nome": "CLAUDIO ANTONIO REIS DA SILVA", "dataExame": "2025-07-25", "vencimento": "2026-05-21", "programador": "RAFAEL"}, {"nome": "CLAUDIO PEREIRA DE LIMA", "dataExame": "2025-10-17", "vencimento": "2026-08-13", "programador": "RAFAEL"}, {"nome": "CLODOALDO SEVERINO DA SILVA NETO", "dataExame": "2023-03-15", "vencimento": "2024-01-09", "programador": "RODRIGO"}, {"nome": "CRISTIANO ALVES DA SILVA", "dataExame": "2024-06-25", "vencimento": "2025-04-21", "programador": "FROTA"}, {"nome": "CRISTIANO CLAUBER", "dataExame": "2025-08-15", "vencimento": "2026-06-11", "programador": "GUILHERME"}, {"nome": "CRISTIANO DA CONCEICAO PAULO", "dataExame": "2024-05-20", "vencimento": "2025-03-16", "programador": "—"}, {"nome": "CRISTIANO LUIZ DOS SANTOS", "dataExame": "2017-11-16", "vencimento": "2018-09-12", "programador": "—"}, {"nome": "CRISTIANO VIEIRA DO NASCIMENTO", "dataExame": "2023-03-15", "vencimento": "2024-01-09", "programador": "—"}, {"nome": "DANIEL CARLOS FERREIRA DE MATTOS", "dataExame": "2025-12-11", "vencimento": "2026-10-07", "programador": "RODRIGO"}, {"nome": "DANIEL GOMES DA SILVA", "dataExame": "2023-01-16", "vencimento": "2023-11-12", "programador": "—"}, {"nome": "DANIEL SILVA DOS SANTOS", "dataExame": "2024-05-29", "vencimento": "2025-03-25", "programador": "VINICIUS"}, {"nome": "DANILO PONCIANO DE MACEDO BORGES", "dataExame": "2024-10-23", "vencimento": "2025-08-19", "programador": "VINICIUS"}, {"nome": "DENIVALDO QUIRINO DA SILVA", "dataExame": "2016-09-19", "vencimento": "2017-07-16", "programador": "MARCOS XUXU"}, {"nome": "DERICSON MARQUES DE SOUZA", "dataExame": "2022-05-25", "vencimento": "2023-03-21", "programador": "VINICIUS"}, {"nome": "DIMAS GOMES DA SILVA", "dataExame": "2026-04-23", "vencimento": "2027-02-17", "programador": "FELIPE"}, {"nome": "DIRCEU DOMINGOS BARBOSA", "dataExame": "2025-09-17", "vencimento": "2026-07-14", "programador": "GABRIEL SASSA"}, {"nome": "DOMINGOS SAVIO FERREIRA DOS SANTOS", "dataExame": "2025-05-16", "vencimento": "2026-03-12", "programador": "RODRIGO"}, {"nome": "DONIZETE DA COSTA GONÇALVES", "dataExame": "2024-04-08", "vencimento": "2025-02-02", "programador": "VINICIUS"}, {"nome": "DORIVAL FERNANDES DE SOUZA", "dataExame": "2018-04-16", "vencimento": "2019-02-10", "programador": "MARCOS XUXU"}, {"nome": "EDER LEANDRO DA SILVA", "dataExame": "2025-06-26", "vencimento": "2026-04-22", "programador": "GABRIEL SASSA"}, {"nome": "EDILSON RODRIGUES DA SILVA", "dataExame": "2024-06-17", "vencimento": "2025-04-13", "programador": "RODRIGO"}, {"nome": "EDIVALDO DE ANDRADE DA SILVA", "dataExame": "2021-02-15", "vencimento": "2021-12-12", "programador": "MARCOS XUXU"}, {"nome": "EDIVALDO JUNIOR MORAES SANTIAGO", "dataExame": "2021-08-25", "vencimento": "2022-06-21", "programador": "—"}, {"nome": "EDMAR GOMES DA SILVA", "dataExame": "2025-04-01", "vencimento": "2026-01-26", "programador": "RAFAEL"}, {"nome": "EDNALDO FELIX DA SILVA", "dataExame": "2025-02-14", "vencimento": "2025-12-11", "programador": "RAFAEL"}, {"nome": "EDNALDO JOSE SILVA DOS SANTOS", "dataExame": "2025-12-30", "vencimento": "2026-10-26", "programador": "VINICIUS"}, {"nome": "EDNILSON JOSE BEZERRA DE SOUZA JUNIOR", "dataExame": "2025-04-24", "vencimento": "2026-02-18", "programador": "—"}, {"nome": "EDSON CASSIANO DO NASCIMENTO", "dataExame": "2025-10-10", "vencimento": "2026-08-06", "programador": "RODRIGO"}, {"nome": "EDSON GALDINO ALVES", "dataExame": "2025-09-25", "vencimento": "2026-07-22", "programador": "RAFAEL"}, {"nome": "EDILSON ALVES CALDAS JUNIOR", "dataExame": "2026-04-27", "vencimento": "2027-02-21", "programador": "VINICIUS"}, {"nome": "EDUARDO JOSE DA SILVA", "dataExame": "2020-11-20", "vencimento": "2021-09-16", "programador": "FELIPE"}, {"nome": "EDUARDO ZARONI", "dataExame": "2025-06-18", "vencimento": "2026-04-14", "programador": "GABRIEL SASSA"}, {"nome": "ELIAS PEREIRA DE MATOS", "dataExame": "2026-04-27", "vencimento": "2027-02-21", "programador": "RAFAEL"}, {"nome": "ELIEL LEITE DE BRITO", "dataExame": "2026-03-03", "vencimento": "2026-12-28", "programador": "MARCOS XUXU"}, {"nome": "ELIEL SOARES", "dataExame": "2026-04-06", "vencimento": "2027-01-31", "programador": "GABRIEL SASSA"}, {"nome": "ELISANDRO RAMOS VIL", "dataExame": "2025-05-27", "vencimento": "2026-03-23", "programador": "RODRIGO"}, {"nome": "ELISEU GONZAGA DA SILVA", "dataExame": "2024-07-19", "vencimento": "2025-05-15", "programador": "GABRIEL SASSA"}, {"nome": "ELISON LIMA DA SILVA", "dataExame": "2025-12-15", "vencimento": "2026-10-11", "programador": "MARCOS XUXU"}, {"nome": "ELIVANIO PAULO DA SILVA", "dataExame": "2018-03-21", "vencimento": "2019-01-15", "programador": "GUILHERME"}, {"nome": "ELIZEU JOSE DA SILVA ACIOLI", "dataExame": "2025-03-27", "vencimento": "2026-01-21", "programador": "FELIPE"}, {"nome": "EMERSON ROBERTO LOURENCO", "dataExame": "2026-02-20", "vencimento": "2026-12-17", "programador": "FROTA"}, {"nome": "ENOCK JOSE DA SILVA", "dataExame": "2019-03-01", "vencimento": "2019-12-26", "programador": "VINICIUS"}, {"nome": "ERONILDES BENEDITO DA SILVA", "dataExame": "2025-10-23", "vencimento": "2026-08-19", "programador": "VINICIUS"}, {"nome": "ERONILDO BRUNO LINS", "dataExame": "2019-01-08", "vencimento": "2019-11-04", "programador": "MARCOS XUXU"}, {"nome": "ERONILDO FRANCISCO DA SILVA", "dataExame": "2025-11-05", "vencimento": "2026-09-01", "programador": "GUILHERME"}, {"nome": "EVALDO JOSE MARTINS DOS SANTOS", "dataExame": "2023-03-15", "vencimento": "2024-01-09", "programador": "—"}, {"nome": "EVALDO RODRIGUES", "dataExame": "2025-04-03", "vencimento": "2026-01-28", "programador": "VINICIUS"}, {"nome": "FABIANO ANTONIO SOARES", "dataExame": "2021-11-01", "vencimento": "2022-08-28", "programador": "FELIPE"}, {"nome": "FABIO ALEXANDRE VERISSIMO DO NASCIMENTO", "dataExame": "2025-02-14", "vencimento": "2025-12-11", "programador": "RAFAEL"}, {"nome": "FABIO ANTONIO MELCHIADES DA SILVA", "dataExame": "2023-03-29", "vencimento": "2024-01-23", "programador": "RAFAEL"}, {"nome": "FABIO FRANCO DE FREITAS", "dataExame": "2025-12-23", "vencimento": "2026-10-19", "programador": "RODRIGO"}, {"nome": "FABIO LUIZ ALVES ORMINDO", "dataExame": "2025-04-04", "vencimento": "2026-01-29", "programador": "RAFAEL"}, {"nome": "FABIO SEBASTIAO DE FREITAS", "dataExame": "2024-05-09", "vencimento": "2025-03-05", "programador": "RODRIGO"}, {"nome": "FERNANDO ANTONIO FEITOSA FILHO", "dataExame": "2020-09-25", "vencimento": "2021-07-22", "programador": "FROTA"}, {"nome": "FERNANDO CARLOS ALVES", "dataExame": "2022-01-24", "vencimento": "2022-11-20", "programador": "GUILHERME"}, {"nome": "FERNANDO JOSE RUFINO DO NASCIMENTO", "dataExame": "2024-12-05", "vencimento": "2025-10-01", "programador": "MARCOS XUXU"}, {"nome": "FILIPE BRUNO PIRES DOS SANTOS", "dataExame": "2024-02-26", "vencimento": "2024-12-22", "programador": "GUILHERME"}, {"nome": "FLAVIO JOSE DA SILVA", "dataExame": "2025-07-25", "vencimento": "2026-05-21", "programador": "RAFAEL"}, {"nome": "FLAVIO JOSE DOS ANJOS", "dataExame": "2021-05-24", "vencimento": "2022-03-20", "programador": "RODRIGO"}, {"nome": "FRANCISCO BERNARDO", "dataExame": "2024-10-29", "vencimento": "2025-08-25", "programador": "GABRIEL SASSA"}, {"nome": "FRANCISCO CELIO FERREIRA DE SALES", "dataExame": "2016-08-02", "vencimento": "2017-05-29", "programador": "MARCOS XUXU"}, {"nome": "FRANCISCO CLEITON DE JESUS SOUZA", "dataExame": "2025-11-18", "vencimento": "2026-09-14", "programador": "RAFAEL"}, {"nome": "GENIVAL DOMINGOS DA SILVA", "dataExame": "2025-10-15", "vencimento": "2026-08-11", "programador": "FROTA"}, {"nome": "GERALDO DO NASCIMENTO DA SILVA", "dataExame": "2025-04-04", "vencimento": "2026-01-29", "programador": "FELIPE"}, {"nome": "GERALDO ELIAS CARDOSO DE MORAIS", "dataExame": "2024-02-22", "vencimento": "2024-12-18", "programador": "RAFAEL"}, {"nome": "GILBERTO MARIANO RODRIGUES", "dataExame": "2026-02-19", "vencimento": "2026-12-16", "programador": "VINICIUS"}, {"nome": "GILBERTO PEDRO FERREIRA", "dataExame": "2021-06-16", "vencimento": "2022-04-12", "programador": "RODRIGO"}, {"nome": "GILMAR DE LIRA CAVALCANTI", "dataExame": "2023-03-15", "vencimento": "2024-01-09", "programador": "—"}, {"nome": "GILMAR FRANCISCO DE OLIVEIRA", "dataExame": "2026-01-29", "vencimento": "2026-11-25", "programador": "RAFAEL"}, {"nome": "GILSON LEITE DA SILVA JUNIOR", "dataExame": "2025-08-07", "vencimento": "2026-06-03", "programador": "RAFAEL"}, {"nome": "GILSON RIBEIRO DOS SANTOS", "dataExame": "2024-06-07", "vencimento": "2025-04-03", "programador": "RODRIGO"}, {"nome": "GILVAN ANTONIO DE LIMA", "dataExame": "2021-11-17", "vencimento": "2022-09-13", "programador": "FELIPE"}, {"nome": "GILVANILDO AGRIPINO DA CUNHA", "dataExame": "2025-01-23", "vencimento": "2025-11-19", "programador": "RODRIGO"}, {"nome": "GIVALDO SEBASTIÃO DA SILVA", "dataExame": "2022-06-03", "vencimento": "2023-03-30", "programador": "RODRIGO"}, {"nome": "GIVANILDO SEVERINO DE OLIVEIRA", "dataExame": "2015-10-30", "vencimento": "2016-08-25", "programador": "RODRIGO"}, {"nome": "GIVANILDO SOUZA XAVIER", "dataExame": "2024-04-15", "vencimento": "2025-02-09", "programador": "—"}, {"nome": "GUILHERME DE LIMA FERREIRA", "dataExame": "2025-07-16", "vencimento": "2026-05-12", "programador": "FELIPE"}, {"nome": "HELDER DE ANDRADE OLIVEIRA", "dataExame": "2026-02-13", "vencimento": "2026-12-10", "programador": "RODRIGO"}, {"nome": "HILDEMBERG ARCANJO DOS SANTOS", "dataExame": "2024-07-09", "vencimento": "2025-05-05", "programador": "GUILHERME"}, {"nome": "IANDERSON JOSE DA SILVA", "dataExame": "2024-05-07", "vencimento": "2025-03-03", "programador": "VINICIUS"}, {"nome": "ITALO ALEXANDRE DE AGUIAR", "dataExame": "2023-05-08", "vencimento": "2024-03-03", "programador": "FELIPE"}, {"nome": "IVANDEVALDO MANOEL DA SILVA", "dataExame": "2025-12-18", "vencimento": "2026-10-14", "programador": "VINICIUS"}, {"nome": "IVANILDO FERREIRA BARBOSA", "dataExame": "2025-01-07", "vencimento": "2025-11-03", "programador": "GABRIEL SASSA"}, {"nome": "JABSON DOS SANTOS VIEIRA", "dataExame": "2025-12-17", "vencimento": "2026-10-13", "programador": "—"}, {"nome": "JADSON ALEX GOMES MARQUES", "dataExame": "2025-09-08", "vencimento": "2026-07-05", "programador": "MARCOS XUXU"}, {"nome": "JAIRO FERNANDES SOARES", "dataExame": "2023-06-15", "vencimento": "2024-04-10", "programador": "FELIPE"}, {"nome": "JARBAS ANDRADE DAMASCENA", "dataExame": "2026-02-06", "vencimento": "2026-12-03", "programador": "RAFAEL"}, {"nome": "JARDER AUGUSTO DA SILVA COSTA", "dataExame": "2025-10-15", "vencimento": "2026-08-11", "programador": "RAFAEL"}, {"nome": "JARMESSON LIMA DE CARVALHO", "dataExame": "2022-07-26", "vencimento": "2023-05-22", "programador": "VINICIUS"}, {"nome": "JATNIEL ELIAS CARDOSO", "dataExame": "2025-06-27", "vencimento": "2026-04-23", "programador": "GABRIEL SASSA"}, {"nome": "JEFERSON BATISTA DE LIMA", "dataExame": "2021-07-21", "vencimento": "2022-05-17", "programador": "MARCOS XUXU"}, {"nome": "JEFFERSON GOMES DE LIMA", "dataExame": "2022-11-03", "vencimento": "2023-08-30", "programador": "FELIPE"}, {"nome": "JHONATAN FELIPE MOREIRA NUNES", "dataExame": "2022-11-03", "vencimento": "2023-08-30", "programador": "MARCOS XUXU"}, {"nome": "JOABE TENORIO DA SILVA", "dataExame": "2023-01-10", "vencimento": "2023-11-06", "programador": "RODRIGO"}, {"nome": "JOAO ANTONIO DA COSTA", "dataExame": "2025-08-14", "vencimento": "2026-06-10", "programador": "GUILHERME"}, {"nome": "JOAO BATISTA RODRIGUES DOS SANTOS", "dataExame": "2025-08-08", "vencimento": "2026-06-04", "programador": "VINICIUS"}, {"nome": "JOAO CARLOS DE MOURA", "dataExame": "2025-04-22", "vencimento": "2026-02-16", "programador": "RODRIGO"}, {"nome": "JOAO CARLOS DO NASCIMENTO SILVA", "dataExame": "2025-01-08", "vencimento": "2025-11-04", "programador": "VINICIUS"}, {"nome": "JOAO PAULO DA SILVA MOREIRA", "dataExame": "2025-02-10", "vencimento": "2025-12-07", "programador": "GUILHERME"}, {"nome": "JOAO PAULO OLIVEIRA UMMEN", "dataExame": "2024-06-21", "vencimento": "2025-04-17", "programador": "GUILHERME"}, {"nome": "JOAO PAULO SOARES DA SILVA", "dataExame": "2021-08-04", "vencimento": "2022-05-31", "programador": "RODRIGO"}, {"nome": "JOAQUIM PEREIRA MARCONDES", "dataExame": "2017-03-09", "vencimento": "2018-01-03", "programador": "—"}, {"nome": "JOCIMAR INACIO DA SILVA", "dataExame": "2025-01-15", "vencimento": "2025-11-11", "programador": "RAFAEL"}, {"nome": "JOEL DE PAULA SILVA", "dataExame": "2021-09-09", "vencimento": "2022-07-06", "programador": "VINICIUS"}, {"nome": "JONANTAN FERREIRA DA SILVA", "dataExame": "2026-04-09", "vencimento": "2027-02-03", "programador": "GUILHERME"}, {"nome": "JONAS MARTINS DA SILVA", "dataExame": "2022-01-13", "vencimento": "2022-11-09", "programador": "RODRIGO"}, {"nome": "JONATAS DA SILVA BORGES", "dataExame": "2026-02-20", "vencimento": "2026-12-17", "programador": "VINICIUS"}, {"nome": "JORGE JOSE MERGULHAO", "dataExame": "2026-01-19", "vencimento": "2026-11-15", "programador": "RODRIGO"}, {"nome": "JORGE YRAQUITAN PEREIRA DA SILVA", "dataExame": "2022-06-03", "vencimento": "2023-03-30", "programador": "RODRIGO"}, {"nome": "JORGIMAURO DA SILVA ROSA", "dataExame": "2021-12-01", "vencimento": "2022-09-27", "programador": "GABRIEL SASSA"}, {"nome": "JOSE AGOSTINHO DA SILVA JUNIOR", "dataExame": "2019-10-24", "vencimento": "2020-08-19", "programador": "FELIPE"}, {"nome": "JOSE ALEXANDRE DE BARROS", "dataExame": "2021-11-17", "vencimento": "2022-09-13", "programador": "RODRIGO"}, {"nome": "JOSE AMANCIO DA SILVA", "dataExame": "2026-01-13", "vencimento": "2026-11-09", "programador": "GUILHERME"}, {"nome": "JOSE ANDERSON MOURATO SANTOS", "dataExame": "2025-12-29", "vencimento": "2026-10-25", "programador": "RAFAEL"}, {"nome": "JOSE ANTONIO DE OLIVEIRA NETO", "dataExame": "2025-04-03", "vencimento": "2026-01-28", "programador": "RODRIGO"}, {"nome": "JOSE CARLOS DA SILVA SANTOS", "dataExame": "2020-09-25", "vencimento": "2021-07-22", "programador": "RODRIGO"}, {"nome": "JOSE CARLOS DOS SANTOS JUNIOR", "dataExame": "2025-05-22", "vencimento": "2026-03-18", "programador": "MARCOS XUXU"}, {"nome": "JOSE CARLOS DOS SANTOS SILVA", "dataExame": "2025-01-24", "vencimento": "2025-11-20", "programador": "VINICIUS"}, {"nome": "JOSE CARLOS LIMA DA SILVA", "dataExame": "2024-12-02", "vencimento": "2025-09-28", "programador": "RAFAEL"}, {"nome": "JOSE CARLOS PEREIRA", "dataExame": "2026-01-20", "vencimento": "2026-11-16", "programador": "GABRIEL SASSA"}, {"nome": "JOSE CARLOS RODRIGUES DE OLIVEIRA", "dataExame": "2020-12-14", "vencimento": "2021-10-10", "programador": "RAFAEL"}, {"nome": "JOSE CARLOS ROSA DA SILVA FILHO", "dataExame": "2018-07-19", "vencimento": "2019-05-15", "programador": "—"}, {"nome": "JOSE CICERO ALVES DOS SANTOS", "dataExame": "2019-09-18", "vencimento": "2020-07-14", "programador": "—"}, {"nome": "JOSE EDNALDO DA SILVA", "dataExame": "2024-05-29", "vencimento": "2025-03-25", "programador": "FELIPE"}, {"nome": "JOSE EDSON DE LIMA", "dataExame": "2023-08-14", "vencimento": "2024-06-09", "programador": "VINICIUS"}, {"nome": "JOSE EDVALDO TEODORO DA SILVA", "dataExame": "2023-12-13", "vencimento": "2024-10-08", "programador": "RAFAEL"}, {"nome": "JOSE FERNANDES DA SILVA", "dataExame": "2019-07-05", "vencimento": "2020-04-30", "programador": "RAFAEL"}, {"nome": "JOSE FERNANDO DE ANDRADE", "dataExame": "2025-11-04", "vencimento": "2026-08-31", "programador": "RAFAEL"}, {"nome": "JOSE GALDINO DA SILVA FILHO", "dataExame": "2024-11-08", "vencimento": "2025-09-04", "programador": "GABRIEL SASSA"}, {"nome": "JOSE GALDINO DOS SANTOS", "dataExame": "2025-11-07", "vencimento": "2026-09-03", "programador": "RODRIGO"}, {"nome": "JOSE HELENO DOS SANTOS ALVES", "dataExame": "2026-04-06", "vencimento": "2027-01-31", "programador": "VINICIUS"}, {"nome": "JOSE IVANILDO DE ALBUQUERQUE", "dataExame": "2025-01-07", "vencimento": "2025-11-03", "programador": "RAFAEL"}, {"nome": "JOSE JUNIO LOPES", "dataExame": "2016-09-09", "vencimento": "2017-07-06", "programador": "RAFAEL"}, {"nome": "JOSE LEONARDO RODRIGUES PAULINO", "dataExame": "2022-01-13", "vencimento": "2022-11-09", "programador": "RODRIGO"}, {"nome": "JOSE LEONIO DA SILVA", "dataExame": "2024-06-17", "vencimento": "2025-04-13", "programador": "RODRIGO"}, {"nome": "JOSE LUIZ DA SILVA GOMES", "dataExame": "2021-04-05", "vencimento": "2022-01-30", "programador": "FROTA"}, {"nome": "JOSE MARCONDES DE MEDEIROS AQUINO", "dataExame": "2022-09-15", "vencimento": "2023-07-12", "programador": "RODRIGO"}, {"nome": "JOSE MARCOS DOS SANTOS", "dataExame": "2020-09-25", "vencimento": "2021-07-22", "programador": "—"}, {"nome": "JOSE MARIVALDO LIMA DA SILVA", "dataExame": "2017-05-30", "vencimento": "2018-03-26", "programador": "RODRIGO"}, {"nome": "JOSE MARQUES DA SILVA", "dataExame": "2021-08-18", "vencimento": "2022-06-14", "programador": "GUILHERME"}, {"nome": "JOSE MARTINS DA SILVA", "dataExame": "2017-05-05", "vencimento": "2018-03-01", "programador": "GUILHERME"}, {"nome": "JOSE MIGUEL ALVES", "dataExame": "2025-11-07", "vencimento": "2026-09-03", "programador": "RODRIGO"}, {"nome": "JOSE MURILO BATISTA DA SILVA", "dataExame": "2026-03-12", "vencimento": "2027-01-06", "programador": "VINICIUS"}, {"nome": "JOSE RINALDO DA SILVA", "dataExame": "2025-11-07", "vencimento": "2026-09-03", "programador": "RAFAEL"}, {"nome": "JOSE SEVERINO DA SILVA", "dataExame": "2024-05-27", "vencimento": "2025-03-23", "programador": "GUILHERME"}, {"nome": "JOSE SIMEI DOS SANTOS", "dataExame": "2022-09-23", "vencimento": "2023-07-20", "programador": "RODRIGO"}, {"nome": "JOSE VALDEMIR DA SILVA FILHO", "dataExame": "2024-05-22", "vencimento": "2025-03-18", "programador": "RAFAEL"}, {"nome": "JOSEMAR JUNIOR CORREA", "dataExame": "2024-02-01", "vencimento": "2024-11-27", "programador": "VINICIUS"}, {"nome": "JOSENILDO LACERDA DA SILVA", "dataExame": "2021-12-08", "vencimento": "2022-10-04", "programador": "RODRIGO"}, {"nome": "JOSENILDO NASCIMENTO DA SILVA", "dataExame": "2021-04-05", "vencimento": "2022-01-30", "programador": "VINICIUS"}, {"nome": "JOSINALDO FELIX DE FREITAS", "dataExame": "2022-01-10", "vencimento": "2022-11-06", "programador": "VINICIUS"}, {"nome": "JOSINALDO JOSE PINTO", "dataExame": "2025-05-29", "vencimento": "2026-03-25", "programador": "VINICIUS"}, {"nome": "JOSIVAN FRANCISCO DA SILVA", "dataExame": "2025-10-08", "vencimento": "2026-08-04", "programador": "RAFAEL"}, {"nome": "JOSUE JOSE DA SILVA", "dataExame": "2020-03-30", "vencimento": "2021-01-24", "programador": "GUILHERME"}, {"nome": "JOSUEL JOSE DOS SANTOS", "dataExame": "2019-09-17", "vencimento": "2020-07-13", "programador": "GUILHERME"}, {"nome": "JUAREZ FERREIRA DO CARMO", "dataExame": "2020-01-02", "vencimento": "2020-10-28", "programador": "—"}, {"nome": "JULIO CESAR DE LIRA PEREIRA", "dataExame": "2024-07-09", "vencimento": "2025-05-05", "programador": "RAFAEL"}, {"nome": "JULIO CESAR PEREIRA LIMA", "dataExame": "2020-10-01", "vencimento": "2021-07-28", "programador": "VINICIUS"}, {"nome": "JULIO JOSE DA SILVA", "dataExame": "2025-03-31", "vencimento": "2026-01-25", "programador": "FROTA"}, {"nome": "JUNIOR SEVERINO DA SILVA", "dataExame": "2024-11-01", "vencimento": "2025-08-28", "programador": "FELIPE"}, {"nome": "JURANDIR MIGUEL DA SILVA", "dataExame": "2025-12-19", "vencimento": "2026-10-15", "programador": "RAFAEL"}, {"nome": "LEANDERSON BONFIM DOS SANTOS", "dataExame": "2025-01-22", "vencimento": "2025-11-18", "programador": "RAFAEL"}, {"nome": "LEANDRO DA SILVA PENA", "dataExame": "2026-01-29", "vencimento": "2026-11-25", "programador": "GUILHERME"}, {"nome": "LEANDRO FRANCISCO DA SILVA", "dataExame": "2025-12-19", "vencimento": "2026-10-15", "programador": "GUILHERME"}, {"nome": "LIDIO CESAR DA SILVA", "dataExame": "2025-03-31", "vencimento": "2026-01-25", "programador": "FROTA"}, {"nome": "LINDOBERTO DE BARROS SILVA", "dataExame": "2025-11-13", "vencimento": "2026-09-09", "programador": "RAFAEL"}, {"nome": "LINO JOSE KUTAX", "dataExame": "2021-04-19", "vencimento": "2022-02-13", "programador": "FROTA"}, {"nome": "LUAN CESAR KWIATKOWSKI", "dataExame": "2026-02-12", "vencimento": "2026-12-09", "programador": "GABRIEL SASSA"}, {"nome": "LUCIANO RODRIGUES DA SILVA", "dataExame": "2024-01-22", "vencimento": "2024-11-17", "programador": "FROTA"}, {"nome": "LUIS CARLOS MARQUES", "dataExame": "2026-02-26", "vencimento": "2026-12-23", "programador": "RAFAEL"}, {"nome": "LUIZ BENEDITO", "dataExame": "2017-09-11", "vencimento": "2018-07-08", "programador": "FELIPE"}, {"nome": "LUIZ CESAR CUNHA", "dataExame": "2021-01-20", "vencimento": "2021-11-16", "programador": "—"}, {"nome": "LUIZ JOSE DOS SANTOS", "dataExame": "2025-12-12", "vencimento": "2026-10-08", "programador": "RAFAEL"}, {"nome": "LUIZ NAZARIO DA SILVA", "dataExame": "2017-07-19", "vencimento": "2018-05-15", "programador": "FELIPE"}, {"nome": "LUIZ ROBERTO DE LIMA", "dataExame": "2024-10-25", "vencimento": "2025-08-21", "programador": "RAFAEL"}, {"nome": "MAIKEL ANTUNES MOTTA", "dataExame": "2023-02-01", "vencimento": "2023-11-28", "programador": "—"}, {"nome": "MANOEL JOSE DO CARMO", "dataExame": "2025-08-12", "vencimento": "2026-06-08", "programador": "RAFAEL"}, {"nome": "MANOEL PENHA DA SILVA NETO", "dataExame": "2026-02-04", "vencimento": "2026-12-01", "programador": "GUILHERME"}, {"nome": "MANOEL SEVERINO DA SILVA", "dataExame": "2025-09-25", "vencimento": "2026-07-22", "programador": "RAFAEL"}, {"nome": "MARCELO FRANCISCO MARTINS", "dataExame": "2025-07-15", "vencimento": "2026-05-11", "programador": "—"}, {"nome": "MARCELO PLOSZAI FERREIRA", "dataExame": "2025-12-22", "vencimento": "2026-10-18", "programador": "GUILHERME"}, {"nome": "MARCELO ROBERTO SILVA DE SANTANA", "dataExame": "2016-06-01", "vencimento": "2017-03-28", "programador": "RAFAEL"}, {"nome": "MARCIO GERALDO LIMA SOARES", "dataExame": "2019-08-01", "vencimento": "2020-05-27", "programador": "FELIPE"}, {"nome": "MARCOS ALVES DE OLIVEIRA", "dataExame": "2024-05-06", "vencimento": "2025-03-02", "programador": "—"}, {"nome": "MARCOS ANTONIO DA SILVA ANDRADE", "dataExame": "2016-05-11", "vencimento": "2017-03-07", "programador": "MARCOS XUXU"}, {"nome": "MARCOS ANTONIO DE OLIVEIRA PADILHA", "dataExame": "2014-04-01", "vencimento": "2015-01-26", "programador": "GABRIEL SASSA"}, {"nome": "MARCOS ANTONIO GOMES DA SILVA", "dataExame": "2025-10-30", "vencimento": "2026-08-26", "programador": "RODRIGO"}, {"nome": "MARCOS BEZERRA DO NASCIMENTO", "dataExame": "2015-08-26", "vencimento": "2016-06-21", "programador": "RODRIGO"}, {"nome": "MARCOS CESAR MELO", "dataExame": "2020-09-08", "vencimento": "2021-07-05", "programador": "—"}, {"nome": "MARCOS FERNANDO PEREIRA DOS SANTOS", "dataExame": "2025-10-02", "vencimento": "2026-07-29", "programador": "VINICIUS"}, {"nome": "MARCOS JOSE FERREIRA DA SILVA", "dataExame": "2025-04-17", "vencimento": "2026-02-11", "programador": "GUILHERME"}, {"nome": "MARCOS RODRIGUES DA SILVA", "dataExame": "2022-04-01", "vencimento": "2023-01-26", "programador": "FELIPE"}, {"nome": "MARINALDO GOMES DA SILVA", "dataExame": "2026-02-03", "vencimento": "2026-11-30", "programador": "MARCOS XUXU"}, {"nome": "MAURICIO MARVIN TAVARES BARBOSA", "dataExame": "2025-11-18", "vencimento": "2026-09-14", "programador": "MARCOS XUXU"}, {"nome": "MAURICIO PALMEIRA DA COSTA JUNIOR", "dataExame": "2022-11-08", "vencimento": "2023-09-04", "programador": "—"}, {"nome": "MELQUISEDEQUE TENORIO DE VASCONCELOS", "dataExame": "2024-09-26", "vencimento": "2025-07-23", "programador": "MARCOS XUXU"}, {"nome": "MOIZES VISSOTTO", "dataExame": "2019-11-01", "vencimento": "2020-08-27", "programador": "GUILHERME"}, {"nome": "NILTON FARIAS DE CAMARGO", "dataExame": "2024-10-21", "vencimento": "2025-08-17", "programador": "RODRIGO"}, {"nome": "ODILON BARBOSA DA SILVA NETO", "dataExame": "2025-03-11", "vencimento": "2026-01-05", "programador": "RAFAEL"}, {"nome": "OMAR BENAZIR DOS SANTOS FERNANDES", "dataExame": "2026-04-23", "vencimento": "2027-02-17", "programador": "VINICIUS"}, {"nome": "OSVALDO FERNANDES DE OLIVEIRA JUNIOR", "dataExame": "2024-05-13", "vencimento": "2025-03-09", "programador": "FELIPE"}, {"nome": "OZEAS PAULA DE SOUZA", "dataExame": "2025-12-18", "vencimento": "2026-10-14", "programador": "GUILHERME"}, {"nome": "OZIEL BARBOSA", "dataExame": "2026-02-09", "vencimento": "2026-12-06", "programador": "RAFAEL"}, {"nome": "PABLO RODRIGUES PERES DE LIMA", "dataExame": "2025-12-01", "vencimento": "2026-09-27", "programador": "RODRIGO"}, {"nome": "PAULO CLAITON AZEVEDO RAMOS", "dataExame": "2025-12-01", "vencimento": "2026-09-27", "programador": "VINICIUS"}, {"nome": "PAULO CORDEIRO RODRIGUES", "dataExame": "2022-10-04", "vencimento": "2023-07-31", "programador": "FROTA"}, {"nome": "PAULO JOSE DA SILVA", "dataExame": "2025-03-31", "vencimento": "2026-01-25", "programador": "RAFAEL"}, {"nome": "PAULO RODRIGUES DA SILVA", "dataExame": "2024-09-26", "vencimento": "2025-07-23", "programador": "GUILHERME"}, {"nome": "PEDRO EBRAIR ALVES SILVA", "dataExame": "2021-03-26", "vencimento": "2022-01-20", "programador": "MARCOS XUXU"}, {"nome": "RAFAEL ANDRADE DE ALMEIDA", "dataExame": "2024-05-29", "vencimento": "2025-03-25", "programador": "FELIPE"}, {"nome": "REGINALDO ALEXANDRE DA SILVA", "dataExame": "2021-03-24", "vencimento": "2022-01-18", "programador": "FELIPE"}, {"nome": "REGINALDO LOURENCO DE FREITAS", "dataExame": "2025-03-24", "vencimento": "2026-01-18", "programador": "FELIPE"}, {"nome": "REINALDO DOS SANTOS FERNANDES", "dataExame": "2024-05-17", "vencimento": "2025-03-13", "programador": "—"}, {"nome": "RENATO JORGE DA SILVA", "dataExame": "2022-08-05", "vencimento": "2023-06-01", "programador": "GUILHERME"}, {"nome": "RENE JOSE DA SILVA", "dataExame": "2018-12-22", "vencimento": "2019-10-18", "programador": "VINICIUS"}, {"nome": "RIBAMAR GOMES DE LIMA", "dataExame": "2025-08-15", "vencimento": "2026-06-11", "programador": "VINICIUS"}, {"nome": "RICARDO DE JESUS", "dataExame": "2026-01-14", "vencimento": "2026-11-10", "programador": "RAFAEL"}, {"nome": "RICARDO JOAO DA SILVA", "dataExame": "2023-01-18", "vencimento": "2023-11-14", "programador": "RODRIGO"}, {"nome": "RICARDO ROCHA DA SILVA", "dataExame": "2025-01-23", "vencimento": "2025-11-19", "programador": "GUILHERME"}, {"nome": "RINALDO NARCISO TAVARES", "dataExame": "2025-11-07", "vencimento": "2026-09-03", "programador": "GABRIEL SASSA"}, {"nome": "RINALDO TEMUDO DE OLIVEIRA", "dataExame": "2025-05-27", "vencimento": "2026-03-23", "programador": "RAFAEL"}, {"nome": "RISELDO DIAS DA SILVA", "dataExame": "2016-09-06", "vencimento": "2017-07-03", "programador": "VINICIUS"}, {"nome": "RISELDO DIAS DA SILVA JUNIOR", "dataExame": "2025-07-17", "vencimento": "2026-05-13", "programador": "VINICIUS"}, {"nome": "RIVALDO DE LIMA OLIVEIRA", "dataExame": "2020-12-15", "vencimento": "2021-10-11", "programador": "RAFAEL"}, {"nome": "RIVALDO JOAO DA SILVA", "dataExame": "2022-07-26", "vencimento": "2023-05-22", "programador": "RODRIGO"}, {"nome": "ROBERVAL CELESTINO CORREIA", "dataExame": "2020-09-25", "vencimento": "2021-07-22", "programador": "—"}, {"nome": "ROBSON ALAN GOMES PAULA", "dataExame": "2022-03-25", "vencimento": "2023-01-19", "programador": "FELIPE"}, {"nome": "ROBSON MACEDO DE ALMEIDA", "dataExame": "2025-10-10", "vencimento": "2026-08-06", "programador": "—"}, {"nome": "ROBSON NERI PEREIRA", "dataExame": "2026-03-24", "vencimento": "2027-01-18", "programador": "VINICIUS"}, {"nome": "ROGERIO JOSE VITAL DE MENDONCA", "dataExame": "2024-05-29", "vencimento": "2025-03-25", "programador": "MARCOS XUXU"}, {"nome": "RONALDO PIETSKI", "dataExame": "2025-06-02", "vencimento": "2026-03-29", "programador": "VINICIUS"}, {"nome": "RONALDO VITALINO DA SILVA", "dataExame": "2026-03-20", "vencimento": "2027-01-14", "programador": "GUILHERME"}, {"nome": "TIAGO SILVA TORRES", "dataExame": "2022-01-06", "vencimento": "2022-11-02", "programador": "—"}, {"nome": "RONIS JOSE DE MELO", "dataExame": "2024-04-17", "vencimento": "2025-02-11", "programador": "RODRIGO"}, {"nome": "RUBENS AFONSO DE OLIVEIRA", "dataExame": "2021-03-03", "vencimento": "2021-12-28", "programador": "RODRIGO"}, {"nome": "RUBENS MENGER JAKSIM", "dataExame": "2025-05-21", "vencimento": "2026-03-17", "programador": "MARCOS XUXU"}, {"nome": "SAMUEL SCHIAVON", "dataExame": "2025-11-06", "vencimento": "2026-09-02", "programador": "GABRIEL SASSA"}, {"nome": "SANDRO ARAUJO GOMES DA ROCHA", "dataExame": "2025-06-18", "vencimento": "2026-04-14", "programador": "MARCOS XUXU"}, {"nome": "SANDRO DA SILVA ATAIDE", "dataExame": "2024-07-11", "vencimento": "2025-05-07", "programador": "FELIPE"}, {"nome": "SANDRO JOSE DA SILVA", "dataExame": "2017-12-15", "vencimento": "2018-10-11", "programador": "—"}, {"nome": "SANDRO TEODORO DE LIMA", "dataExame": "2024-05-29", "vencimento": "2025-03-25", "programador": "MARCOS XUXU"}, {"nome": "SEVERINO JOEDSON ANANIAS DA SILVA", "dataExame": "2024-11-04", "vencimento": "2025-08-31", "programador": "GUILHERME"}, {"nome": "SIDCLAYTON MACEDO DA SILVA", "dataExame": "2025-07-25", "vencimento": "2026-05-21", "programador": "MARCOS XUXU"}, {"nome": "THIAGO JOSE DA SILVA", "dataExame": "2024-08-08", "vencimento": "2025-06-04", "programador": "FELIPE"}, {"nome": "TIAGO TORRES DE MELO", "dataExame": "2023-10-02", "vencimento": "2024-07-28", "programador": "—"}, {"nome": "TONNYY ANGELO MONTEIRO DA SILVA", "dataExame": "2025-01-28", "vencimento": "2025-11-24", "programador": "GUILHERME"}, {"nome": "UEZIO OLIVEIRA DA SILVA", "dataExame": "2025-01-21", "vencimento": "2025-11-17", "programador": "RAFAEL"}, {"nome": "VAGNER FERNANDO FARIA", "dataExame": "2021-09-09", "vencimento": "2022-07-06", "programador": "GABRIEL SASSA"}, {"nome": "VALDECI MARIA PIMENTEL", "dataExame": "2018-04-06", "vencimento": "2019-01-31", "programador": "FELIPE"}, {"nome": "VALDEMIR DA SILVA DE ANDRADE", "dataExame": "2024-05-13", "vencimento": "2025-03-09", "programador": "GUILHERME"}, {"nome": "VALDEMIR PINTO BARBOSA DA SILVA", "dataExame": "2024-09-17", "vencimento": "2025-07-14", "programador": "FELIPE"}, {"nome": "VALDIR COSMO DE AMORIM", "dataExame": "2025-01-23", "vencimento": "2025-11-19", "programador": "RAFAEL"}, {"nome": "VALMIR ALVES DA SILVA", "dataExame": "2024-08-14", "vencimento": "2025-06-10", "programador": "MARCOS XUXU"}, {"nome": "VALMIR JOSE DA SILVA", "dataExame": "2024-12-27", "vencimento": "2025-10-23", "programador": "FELIPE"}, {"nome": "VANDERLEI DA SILVA DINIZ", "dataExame": "2014-04-01", "vencimento": "2015-01-26", "programador": "—"}, {"nome": "VICENTE PEDRO DE GODOI", "dataExame": "2025-04-07", "vencimento": "2026-02-01", "programador": "RAFAEL"}, {"nome": "WAGNER WILLIAM SANTOS", "dataExame": "2019-08-01", "vencimento": "2020-05-27", "programador": "GUILHERME"}, {"nome": "WALLEF VICENTE DA SILVA", "dataExame": "2023-01-16", "vencimento": "2023-11-12", "programador": "MARCOS XUXU"}, {"nome": "WARLLYS BIONDI DE MENEZES", "dataExame": "2025-11-07", "vencimento": "2026-09-03", "programador": "—"}, {"nome": "WELLINGTON DE ARAUJO DA SILVA", "dataExame": "2024-09-30", "vencimento": "2025-07-27", "programador": "MARCOS XUXU"}, {"nome": "WELLINGTON DOS SANTOS", "dataExame": "2020-10-01", "vencimento": "2021-07-28", "programador": "VINICIUS"}, {"nome": "WELLINGTON GOMES DE FARIAS", "dataExame": "2026-02-10", "vencimento": "2026-12-07", "programador": "RODRIGO"}, {"nome": "WELLINGTON JOSE DE SOUZA", "dataExame": "2021-06-02", "vencimento": "2022-03-29", "programador": "RAFAEL"}, {"nome": "WELLINGTON SEVERINO DA SILVA", "dataExame": "2025-03-31", "vencimento": "2026-01-25", "programador": "—"}, {"nome": "WEMERSON DOS SANTOS SILVA", "dataExame": "2025-03-27", "vencimento": "2026-01-21", "programador": "GUILHERME"}, {"nome": "WESLEY PINHEIRO MIRANDA", "dataExame": "2019-04-25", "vencimento": "2020-02-19", "programador": "FELIPE"}, {"nome": "WILLAMS HENRIQUE DOS SANTOS", "dataExame": "2025-05-12", "vencimento": "2026-03-08", "programador": "MARCOS XUXU"}, {"nome": "WILLIAM CORREIA DE MELO", "dataExame": "2025-08-01", "vencimento": "2026-05-28", "programador": "FROTA"}, {"nome": "WILLIAM FERREIRA DE LIMA", "dataExame": "2024-09-17", "vencimento": "2025-07-14", "programador": "RODRIGO"}, {"nome": "WILSON CORREIA DA SILVA", "dataExame": "2023-05-10", "vencimento": "2024-03-05", "programador": "FROTA"}];
+
+let allData = [];
+let pieChartInstance = null;
+let barChartInstance = null;
+let currentStatusFilter = 'all';
+let selectedProgramadores = new Set(['__todos__']);
+let searchTerm = '';
+
+function parseDate(str) {
+  if (!str) return null;
+  const d = new Date(str);
+  return isNaN(d) ? null : d;
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  return dd+'/'+mm+'/'+d.getFullYear();
+}
+
+function getStatus(venc) {
+  if (!venc) return 'vencido';
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const v = new Date(venc); v.setHours(0,0,0,0);
+  const diff = (v - hoje) / (1000*60*60*24);
+  if (diff < 0) return 'vencido';
+  if (diff <= 30) return 'avencer';
+  return 'ok';
+}
+
+function statusBadge(s) {
+  if (s === 'vencido') return '<span class="badge badge-red">Vencido</span>';
+  if (s === 'avencer') return '<span class="badge badge-amber">A Vencer</span>';
+  return '<span class="badge badge-green">Em Dia</span>';
+}
+
+function getProgFilteredData() {
+  if (selectedProgramadores.has('__todos__')) return allData;
+  return allData.filter(d => selectedProgramadores.has(d.programador));
+}
+
+function getFilteredData() {
+  let data = getProgFilteredData();
+  if (currentStatusFilter !== 'all') data = data.filter(d => d.status === currentStatusFilter);
+  if (searchTerm) data = data.filter(d => d.nome.toLowerCase().includes(searchTerm));
+  return data;
+}
+
+function renderMetrics(data) {
+  const total    = data.length;
+  const vencidos = data.filter(d => d.status === 'vencido').length;
+  const avencer  = data.filter(d => d.status === 'avencer').length;
+  const ok       = data.filter(d => d.status === 'ok').length;
+  const pct = v => total > 0 ? Math.round(v/total*100)+'%' : '0%';
+  document.getElementById('m-total').textContent      = total;
+  document.getElementById('m-vencidos').textContent   = vencidos;
+  document.getElementById('m-vencidos-p').textContent = pct(vencidos) + ' do total';
+  document.getElementById('m-avencer').textContent    = avencer;
+  document.getElementById('m-avencer-p').textContent  = pct(avencer) + ' do total';
+  document.getElementById('m-ok').textContent         = ok;
+  document.getElementById('m-ok-p').textContent       = pct(ok) + ' do total';
+}
+
+function renderTable(data) {
+  const el = document.getElementById('tableBody');
+  document.getElementById('tableCount').textContent = data.length + ' registros';
+  if (data.length === 0) {
+    el.innerHTML = '<tr class="empty-row"><td colspan="5"><i class="ti ti-mood-empty" style="font-size:18px; display:block; margin:0 auto 6px;"></i>Nenhum registro encontrado.</td></tr>';
+    return;
+  }
+  el.innerHTML = data.map(d => `
+    <tr>
+      <td><strong style="font-weight:500;">${d.nome}</strong></td>
+      <td>${fmtDate(d.dataExame)}</td>
+      <td>${fmtDate(d.vencimento)}</td>
+      <td><span class="prog-chip"><i class="ti ti-user-check"></i>${d.programador}</span></td>
+      <td>${statusBadge(d.status)}</td>
+    </tr>
+  `).join('');
+}
+
+function renderCharts(data) {
+  const total    = data.length || 1;
+  const vencidos = data.filter(d => d.status === 'vencido').length;
+  const avencer  = data.filter(d => d.status === 'avencer').length;
+  const ok       = data.filter(d => d.status === 'ok').length;
+
+  if (pieChartInstance) pieChartInstance.destroy();
+  pieChartInstance = new Chart(document.getElementById('pieChart'), {
+    type: 'doughnut',
+    data: {
+      labels: [
+        'Vencidos ' + Math.round(vencidos/total*100)+'%',
+        'A Vencer ' + Math.round(avencer/total*100)+'%',
+        'Em Dia '   + Math.round(ok/total*100)+'%'
+      ],
+      datasets: [{ data: [vencidos, avencer, ok], backgroundColor: ['#c62828','#f59e0b','#2e7d32'], borderWidth: 2, borderColor: '#fff' }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '60%',
+      plugins: { legend: { position:'bottom', labels: { font:{size:11}, boxWidth:12, padding:12 } } }
+    }
+  });
+
+  const progs = {};
+  data.forEach(d => {
+    const p = d.programador;
+    if (!progs[p]) progs[p] = { vencido:0, avencer:0, ok:0 };
+    progs[p][d.status]++;
+  });
+  const labels   = Object.keys(progs).filter(p => p !== '—');
+  const dVencido = labels.map(p => progs[p].vencido);
+  const dAvencer = labels.map(p => progs[p].avencer);
+  const dOk      = labels.map(p => progs[p].ok);
+
+  if (barChartInstance) barChartInstance.destroy();
+  barChartInstance = new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label:'Vencidos', data: dVencido, backgroundColor:'#c62828' },
+        { label:'A Vencer', data: dAvencer, backgroundColor:'#f59e0b' },
+        { label:'Em Dia',   data: dOk,      backgroundColor:'#2e7d32' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { stacked: true, ticks:{font:{size:9}}, grid:{display:false} },
+        y: { stacked: true, ticks:{stepSize:1, font:{size:10}} }
+      },
+      plugins: { legend: { position:'bottom', labels:{font:{size:11},boxWidth:12,padding:10} } }
+    }
+  });
+}
+
+function buildProgFilter(data) {
+  const progs = [...new Set(data.map(d => d.programador).filter(p => p && p !== '—'))].sort();
+  const container = document.getElementById('progChips');
+  container.innerHTML = '';
+
+  const todosBtn = document.createElement('button');
+  todosBtn.className = 'prog-chip-btn active';
+  todosBtn.innerHTML = '<i class="ti ti-users"></i> Todos';
+  todosBtn.dataset.prog = '__todos__';
+  todosBtn.addEventListener('click', () => toggleProg('__todos__', todosBtn));
+  container.appendChild(todosBtn);
+
+  progs.forEach(prog => {
+    const btn = document.createElement('button');
+    btn.className = 'prog-chip-btn';
+    btn.innerHTML = '<i class="ti ti-user-check"></i> ' + prog;
+    btn.dataset.prog = prog;
+    btn.addEventListener('click', () => toggleProg(prog, btn));
+    container.appendChild(btn);
+  });
+}
+
+function toggleProg(prog, btn) {
+  if (prog === '__todos__') {
+    selectedProgramadores.clear();
+    selectedProgramadores.add('__todos__');
+    document.querySelectorAll('.prog-chip-btn').forEach(b => b.classList.toggle('active', b.dataset.prog === '__todos__'));
+  } else {
+    selectedProgramadores.delete('__todos__');
+    document.querySelector('[data-prog="__todos__"]').classList.remove('active');
+    if (selectedProgramadores.has(prog)) {
+      selectedProgramadores.delete(prog);
+      btn.classList.remove('active');
+      if (selectedProgramadores.size === 0) {
+        selectedProgramadores.add('__todos__');
+        document.querySelector('[data-prog="__todos__"]').classList.add('active');
+      }
+    } else {
+      selectedProgramadores.add(prog);
+      btn.classList.add('active');
+    }
+  }
+  applyFilters();
+}
+
+function applyFilters() {
+  const progFiltered = getProgFilteredData();
+  renderMetrics(progFiltered);
+  renderCharts(progFiltered);
+  renderTable(getFilteredData());
+}
+
+function filterStatus(f, btn) {
+  currentStatusFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable(getFilteredData());
+}
+
+document.getElementById('searchInput').addEventListener('input', function() {
+  searchTerm = this.value.toLowerCase().trim();
+  renderTable(getFilteredData());
+});
+
+// Inicializa com dados da planilha
+allData = RAW_DATA.map(d => ({
+  ...d,
+  dataExame:  d.dataExame  ? new Date(d.dataExame)  : null,
+  vencimento: d.vencimento ? new Date(d.vencimento) : null,
+  status:     getStatus(d.vencimento)
+}));
+
+buildProgFilter(allData);
+renderMetrics(allData);
+renderTable(allData);
+renderCharts(allData);
+document.getElementById('tableCount').textContent = allData.length + ' registros';
+
+</script>
+</body>
+</html>
